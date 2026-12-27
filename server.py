@@ -3,7 +3,6 @@ from flask import Flask, request, jsonify
 
 app = Flask(name)
 
-
 ALLOWED_ORIGIN = "https://obama2134.github.io/"
 
 
@@ -22,7 +21,6 @@ def home():
 
 @app.route("/test-message", methods=["POST", "OPTIONS"])
 def test_message():
-
     if request.method == "OPTIONS":
         return "", 204
 
@@ -43,3 +41,4 @@ if name == "main":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
     )
+
