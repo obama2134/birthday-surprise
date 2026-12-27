@@ -1,7 +1,7 @@
 import os
 from flask import Flask, request, jsonify
 
-app = Flask(name)
+app = Flask(__name__)
 
 ALLOWED_ORIGIN = "https://obama2134.github.io/"
 
@@ -36,7 +36,7 @@ def test_message():
     })
 
 
-if name == "main":
+if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
