@@ -6,136 +6,289 @@
 <title>Birthday Surprise</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
-  background: #171923;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 60px 15px;
+    background: #171923;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 550px;
+    margin: 50px auto;
+    background: #252a3a;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px #0005;
+}
+
+h1 {
+    color: #ffca70;
+}
+
+p {
+    line-height: 1.6;
+    color: #d6d9e5;
 }
 
 button {
-  background: #5865f2;
-  color: white;
-  border: none;
-  padding: 15px 25px;
-  border-radius: 10px;
-  font-size: 17px;
-  cursor: pointer;
-  margin: 8px;
+    background: #ffbd59;
+    color: #171923;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px 5px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary {
+    background: #727b98;
+    color: white;
 }
 
 #result {
-  margin-top: 25px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+    text-align: left;
+    overflow-wrap: anywhere;
+    margin-top: 20px;
 }
 
-#consent {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.85);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 10;
+.field {
+    background: #333a50;
+    padding: 11px;
+    margin: 8px 0;
+    border-radius: 8px;
 }
 
-#consentBox {
-  background: #252a3b;
-  padding: 25px;
-  border-radius: 16px;
-  max-width: 450px;
-  line-height: 1.5;
+.hidden {
+    display: none;
 }
 
-#consentBox button {
-  width: 100%;
-}
-
-[hidden] {
-  display: none !important;
+.note {
+    font-size: 13px;
+    color: #aeb5c8;
 }
 </style>
 </head>
 
 <body>
 
-<div id="consent">
-  <div id="consentBox">
-    <h2>Информация о конфиденциальности</h2>
+<div class="container">
 
-    <p>
-      При согласии сайт получит сведения о вашем
-      интернет-подключении: IP, город, регион, страну,
-      почтовый индекс, приблизительные координаты,
-      часовой пояс и данные интернет-провайдера.
-    </p>
+    <div id="consent">
+        <h1>🎂 Birthday Surprise!</h1>
 
-    <p>
-      Эти сведения будут показаны вам и отправлены
-      владельцу сайта в Discord.
-    </p>
+        <p>
+            На следующем шаге сайт запросит у сервиса
+            ipwho.is информацию о примерном местоположении
+            и сетевом подключении.
+        </p>
 
-    <p>Нажимайте кнопку только если согласны.</p>
+        <p>
+            Ты увидишь все полученные поля на экране.
+            Ничего не будет отправлено владельцу сайта
+            без отдельного подтверждения.
+        </p>
 
-    <button onclick="acceptConsent()">
-      Согласен, продолжить
-    </button>
+        <p class="note">
+            Геолокация по IP приблизительная. Сам IP
+            передаётся сервису ipwho.is для определения данных.
+        </p>
 
-  </div>
+        <button onclick="acceptConsent()">
+            Согласен, показать данные
+        </button>
+    </div>
+
+
+    <div id="information" class="hidden">
+        <h1>🎉 Твои данные</h1>
+
+        <p>
+            Ниже показаны все 14 полученных полей.
+        </p>
+
+        <div id="result"></div>
+
+        <div id="sending" class="hidden">
+            <h2>Подтверждение отправки</h2>
+
+            <p>
+                Владельцу сайта будут отправлены только
+                следующие 7 полей: страна, город, регион,
+                код страны, код региона, часовой пояс и UTC.
+            </p>
+
+            <p>
+                IP, индекс, координаты и сведения о провайдере
+                отправляться не будут.
+            </p>
+
+            <button id="sendButton" onclick="sendToServer()">
+                Подтвердить отправку 7 полей
+            </button>
+        </div>
+
+        <p id="status"></p>
+    </div>
+
 </div>
 
-<h1>🎂 Сюрприз!</h1>
-<p>С днём рождения!</p>
-
-<div id="result">Ожидание согласия...</div>
 
 <script>
+
+
+const SERVER_URL = "https://birthday-surprise-nsm1.onrender.com";
+
+
+let selectedInfo = null;
+
+
 async function acceptConsent() {
-  document.getElementById("consent").hidden = true;
-  await showInfo();
+
+    const consent = document.getElementById("consent");
+    const information = document.getElementById("information");
+    const result = document.getElementById("result");
+
+    consent.classList.add("hidden");
+    information.classList.remove("hidden");
+
+    result.textContent = "Загружаем информацию...";
+
+    try {
+
+        const response = await fetch("https://ipwho.is/");
+
+        if (!response.ok) {
+            throw new Error("Ошибка сервиса");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error("Не удалось получить данные");
+        }
+
+        // Все 14 полей показываются только посетителю.
+        const allInfo = {
+            "IP-адрес": data.ip,
+            "Страна": data.country,
+            "Город": data.city,
+            "Регион": data.region,
+            "Код страны": data.country_code,
+            "Код региона": data.region_code,
+            "Почтовый индекс": data.postal,
+            "Широта": data.latitude,
+            "Долгота": data.longitude,
+            "Часовой пояс": data.timezone?.id,
+            "UTC": data.timezone?.utc,
+            "Провайдер": data.connection?.isp,
+            "Организация": data.connection?.org,
+            "ASN": data.connection?.asn
+        };
+
+        // Формируем отдельный объект только с 7 полями.
+        selectedInfo = {
+            country: data.country,
+            city: data.city,
+            region: data.region,
+            country_code: data.country_code,
+            region_code: data.region_code,
+            timezone: data.timezone?.id,
+            utc: data.timezone?.utc
+        };
+
+        result.innerHTML = "";
+
+        for (const [name, value] of Object.entries(allInfo)) {
+
+            const field = document.createElement("div");
+            field.className = "field";
+
+            const title = document.createElement("strong");
+            title.textContent = name + ": ";
+
+            const content = document.createElement("span");
+            content.textContent =
+                value === undefined || value === null || value === ""
+                ? "Не указано"
+                : String(value);
+
+            field.appendChild(title);
+            field.appendChild(content);
+
+            result.appendChild(field);
+        }
+
+        document.getElementById("sending").classList.remove("hidden");
+
+    } catch (error) {
+
+        result.textContent =
+            "Не удалось загрузить информацию. Попробуй позже.";
+
+    }
 }
 
-async function showInfo() {
-  const result = document.getElementById("result");
-  result.textContent = "Загружаем информацию...";
 
-  try {
-    const response = await fetch("https://ipwho.is/");
+async function sendToServer() {
 
-    if (!response.ok) {
-      throw new Error("Ошибка сервиса");
+    if (!selectedInfo) {
+        return;
     }
 
-    const data = await response.json();
+    const button = document.getElementById("sendButton");
+    const status = document.getElementById("status");
 
-    if (!data.success) {
-      throw new Error("Не удалось получить данные");
+    button.disabled = true;
+    status.textContent = "Отправляем выбранные 7 полей...";
+
+    try {
+
+        const response = await fetch(
+            SERVER_URL + "/send-info",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(selectedInfo)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Ошибка отправки");
+        }
+
+        status.textContent =
+            "✅ Семь полей успешно отправлены!";
+
+    } catch (error) {
+
+        status.textContent =
+            "❌ Не удалось отправить данные. Попробуй позже.";
+
+        button.disabled = false;
+
     }
-
-    result.textContent =
-      "IP: " + data.ip +
-      "\nГород: " + data.city +
-      "\nРегион: " + data.region +
-      "\nКод региона: " + data.region_code +
-      "\nСтрана: " + data.country +
-      "\nКод страны: " + data.country_code +
-      "\nПочтовый индекс: " + data.postal +
-      "\nШирота: " + data.latitude +
-      "\nДолгота: " + data.longitude +
-      "\nЧасовой пояс: " + data.timezone.id +
-      "\nUTC: " + data.timezone.utc +
-      "\nПровайдер: " + data.connection.isp +
-      "\nОрганизация: " + data.connection.org +
-      "\nASN: " + data.connection.asn;
-
-  } catch (error) {
-    result.textContent =
-      "Не удалось получить информацию.";
-  }
 }
+
 </script>
 
 </body>
