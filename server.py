@@ -1,8 +1,9 @@
 import os
 from flask import Flask, request, jsonify
 
-app = Flask(__name__)
+app = Flask(name)
 
+Адрес GitHub Pages — без последнего слеша
 ALLOWED_ORIGIN = "https://obama2134.github.io/"
 
 
@@ -26,7 +27,7 @@ def test_message():
         return "", 204
 
     data = request.get_json(silent=True) or {}
-    message = str(data.get("message", ""))[:300]
+    message = str(data.get("message", "")).strip()[:300]
 
     if not message:
         return jsonify({"error": "Empty message"}), 400
@@ -37,7 +38,7 @@ def test_message():
     })
 
 
-if __name__ == "__main__":
+if name == "main":
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
