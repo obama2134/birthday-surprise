@@ -4,12 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Birthday Surprise</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
     background: #171923;
     color: white;
@@ -18,7 +14,6 @@ body {
     margin: 0;
     padding: 25px 15px;
 }
-
 .container {
     max-width: 550px;
     margin: 50px auto;
@@ -27,16 +22,8 @@ body {
     border-radius: 18px;
     box-shadow: 0 8px 30px #0005;
 }
-
-h1 {
-    color: #ffca70;
-}
-
-p {
-    line-height: 1.6;
-    color: #d6d9e5;
-}
-
+h1 { color: #ffca70; }
+p { line-height: 1.6; color: #d6d9e5; }
 button {
     background: #ffbd59;
     color: #171923;
@@ -48,140 +35,63 @@ button {
     cursor: pointer;
     margin: 10px 5px;
 }
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.secondary {
-    background: #727b98;
-    color: white;
-}
-
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 #result {
     text-align: left;
     overflow-wrap: anywhere;
     margin-top: 20px;
 }
-
 .field {
     background: #333a50;
     padding: 11px;
     margin: 8px 0;
     border-radius: 8px;
 }
-
-.hidden {
-    display: none;
-}
-
-.note {
-    font-size: 13px;
-    color: #aeb5c8;
-}
+.hidden { display: none; }
+.note { font-size: 13px; color: #aeb5c8; }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
     <div id="consent">
         <h1>🎂 Birthday Surprise!</h1>
-
-        <p>
-            На следующем шаге сайт запросит у сервиса
-            ipwho.is информацию о примерном местоположении
-            и сетевом подключении.
-        </p>
-
-        <p>
-            Ты увидишь все полученные поля на экране.
-            Ничего не будет отправлено владельцу сайта
-            без отдельного подтверждения.
-        </p>
-
-        <p class="note">
-            Геолокация по IP приблизительная. Сам IP
-            передаётся сервису ipwho.is для определения данных.
-        </p>
-
-        <button onclick="acceptConsent()">
-            Согласен, показать данные
-        </button>
+        <p>На следующем шаге сайт запросит у сервиса ipwho.is информацию о примерном местоположении и сетевом подключении.</p>
+        <p>Ты увидишь полученные поля на экране. Они не отправляются владельцу сайта.</p>
+        <p class="note">Геолокация по IP приблизительная. Сам IP передаётся сервису ipwho.is.</p>
+        <button onclick="acceptConsent()">Согласен, показать данные</button>
     </div>
-
 
     <div id="information" class="hidden">
         <h1>🎉 Твои данные</h1>
-
-        <p>
-            Ниже показаны все 14 полученных полей.
-        </p>
-
+        <p>Ниже показаны полученные поля.</p>
         <div id="result"></div>
 
-        <div id="sending" class="hidden">
-            <h2>Подтверждение отправки</h2>
-
-            <p>
-                Владельцу сайта будут отправлены только
-                следующие 7 полей: страна, город, регион,
-                код страны, код региона, часовой пояс и UTC.
-            </p>
-
-            <p>
-                IP, индекс, координаты и сведения о провайдере
-                отправляться не будут.
-            </p>
-
-            <button id="sendButton" onclick="sendToServer()">
-                Подтвердить отправку 7 полей
-            </button>
-        </div>
-
+        <h2>Тест Discord</h2>
+        <p>Эта кнопка отправит только заранее заданное тестовое сообщение.</p>
+        <button id="testButton" onclick="sendTestMessage()">Отправить тест в Discord</button>
         <p id="status"></p>
     </div>
-
 </div>
 
-
 <script>
-
-
 const SERVER_URL = "https://birthday-surprise-nsm1.onrender.com";
 
-
-let selectedInfo = null;
-
-
 async function acceptConsent() {
-
     const consent = document.getElementById("consent");
     const information = document.getElementById("information");
     const result = document.getElementById("result");
 
     consent.classList.add("hidden");
     information.classList.remove("hidden");
-
     result.textContent = "Загружаем информацию...";
 
     try {
-
         const response = await fetch("https://ipwho.is/");
-
-        if (!response.ok) {
-            throw new Error("Ошибка сервиса");
-        }
+        if (!response.ok) throw new Error("Ошибка сервиса");
 
         const data = await response.json();
+        if (!data.success) throw new Error("Не удалось получить данные");
 
-        if (!data.success) {
-            throw new Error("Не удалось получить данные");
-        }
-
-        // Все 14 полей показываются только посетителю.
         const allInfo = {
             "IP-адрес": data.ip,
             "Страна": data.country,
@@ -199,21 +109,9 @@ async function acceptConsent() {
             "ASN": data.connection?.asn
         };
 
-        // Формируем отдельный объект только с 7 полями.
-        selectedInfo = {
-            country: data.country,
-            city: data.city,
-            region: data.region,
-            country_code: data.country_code,
-            region_code: data.region_code,
-            timezone: data.timezone?.id,
-            utc: data.timezone?.utc
-        };
-
         result.innerHTML = "";
 
         for (const [name, value] of Object.entries(allInfo)) {
-
             const field = document.createElement("div");
             field.className = "field";
 
@@ -228,47 +126,30 @@ async function acceptConsent() {
 
             field.appendChild(title);
             field.appendChild(content);
-
             result.appendChild(field);
         }
-
-        document.getElementById("sending").classList.remove("hidden");
-
     } catch (error) {
-
-        result.textContent =
-            "Не удалось загрузить информацию. Попробуй позже.";
-
+        result.textContent = "Не удалось загрузить информацию. Попробуй позже.";
     }
 }
 
-
-async function sendToServer() {
-
-    if (!selectedInfo) {
-        return;
-    }
-
-    const button = document.getElementById("sendButton");
+async function sendTestMessage() {
+    const button = document.getElementById("testButton");
     const status = document.getElementById("status");
 
     button.disabled = true;
-    status.textContent = "Отправляем выбранные 7 полей...";
+    status.textContent = "Отправляем тестовое сообщение...";
 
     try {
-
-        const response = await fetch(
-            SERVER_URL + "/send-info",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify(selectedInfo)
-            }
-        );
+        const response = await fetch(SERVER_URL + "/test-message", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: "Тест! Birthday Surprise работает 🎂"
+            })
+        });
 
         const result = await response.json();
 
@@ -276,20 +157,16 @@ async function sendToServer() {
             throw new Error(result.error || "Ошибка отправки");
         }
 
-        status.textContent =
-            "✅ Семь полей успешно отправлены!";
-
+        status.textContent = "✅ Тестовое сообщение отправлено!";
     } catch (error) {
-
-        status.textContent =
-            "❌ Не удалось отправить данные. Попробуй позже.";
-
+        status.textContent = "❌ Не удалось отправить тестовое сообщение.";
+    } finally {
         button.disabled = false;
-
     }
 }
-
 </script>
+</body>
+</html>
 
 </body>
 </html>
