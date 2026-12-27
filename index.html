@@ -84,9 +84,6 @@ button {
       Согласен, продолжить
     </button>
 
-    <button onclick="leaveSite()">
-      Не согласен, покинуть сайт
-    </button>
   </div>
 </div>
 
@@ -99,11 +96,6 @@ button {
 async function acceptConsent() {
   document.getElementById("consent").hidden = true;
   await showInfo();
-}
-
-function leaveSite() {
-  document.body.innerHTML =
-    "<h2>Вы отказались от передачи данных.</h2>";
 }
 
 async function showInfo() {
