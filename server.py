@@ -1,4 +1,5 @@
 import os
+import requests
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
@@ -30,10 +31,23 @@ def test_message():
     if not message:
         return jsonify({"error": "Empty message"}), 400
 
-    return jsonify({
-        "status": "success",
-        "received": message
-    })
+    webhook = os.environ.get("DISCORD_WEBHOOK_URL")
+
+    if not webhook:
+        return jsonify({"error": "Webhook is not configured"}), 500
+
+    try:
+        result = requests.post(
+            webhook,
+            json={"content": message},
+            timeout=10
+        )
+        result.raise_for_status()
+
+        return jsonify({"status": "sent"})
+
+    except requests.RequestException:
+        return jsonify({"error": "Discord delivery failed"}), 502
 
 
 if __name__ == "__main__":
@@ -41,4 +55,3 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000))
     )
-
