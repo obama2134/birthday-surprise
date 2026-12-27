@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify
 
 app = Flask(name)
 
-Адрес GitHub Pages — без последнего слеша
+
 ALLOWED_ORIGIN = "https://obama2134.github.io/"
 
 
